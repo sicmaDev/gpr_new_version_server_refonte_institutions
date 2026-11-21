@@ -140,6 +140,7 @@ public class ClaimServiceImpl implements ClaimService {
     private final ClaimEventServiceImpl claimEventServiceImpl;
     private final CurrentUserUtils userAuth;
     private final SuggestionRepository suggestionRepository;
+    private final CodeClientGenerator codeClientGenerator;
     private final MailService mailService;
     private final HistoriqueTransmissionRepository historiqueTransmissionRepository;
     @Autowired
@@ -231,7 +232,7 @@ public class ClaimServiceImpl implements ClaimService {
             // again");
             // }
             if (oldClaim.getCodeClient() == null || oldClaim.getCodeClient() == "") {
-                String codeClient = "REC-" + UUID.randomUUID().toString().substring(0, 4);
+                String codeClient = codeClientGenerator.nouveau("REC");
                 claim.setCodeClient(codeClient);
             }
             else {
@@ -243,7 +244,7 @@ public class ClaimServiceImpl implements ClaimService {
             if (claimToSave.getCode() == null || claimToSave.getCode() == "") {
                 String code = generateCode(collector.getServicePoint().getUuid(), collector.getCode(), type);
                 claim.setCode(code);
-                String codeClient = "REC-" + UUID.randomUUID().toString().substring(0, 4);
+                String codeClient = codeClientGenerator.nouveau("REC");
                 claim.setCodeClient(codeClient);
             } else {
                 claim.setCode(claimToSave.getCode());
@@ -251,7 +252,7 @@ public class ClaimServiceImpl implements ClaimService {
                 // hors-ligne : le codeClient, lui, doit toujours être attribué ici
                 // (jamais côté client), sinon la synchro laisse un codeClient null.
                 if (claimToSave.getCodeClient() == null || claimToSave.getCodeClient().isEmpty()) {
-                    String codeClient = "REC-" + UUID.randomUUID().toString().substring(0, 4);
+                    String codeClient = codeClientGenerator.nouveau("REC");
                     claim.setCodeClient(codeClient);
                 } else {
                     claim.setCodeClient(claimToSave.getCodeClient());
@@ -1955,7 +1956,7 @@ public class ClaimServiceImpl implements ClaimService {
                         "Invalid operation! this claim is not temporarly saved, you can't change it again");
             }
             if (oldClaim.getCodeClient() == null || oldClaim.getCodeClient() == "") {
-                String codeClient = "DEN-" + UUID.randomUUID().toString().substring(0, 4);
+                String codeClient = codeClientGenerator.nouveau("DEN");
                 claim.setCodeClient(codeClient);
             }
             else {
@@ -1968,12 +1969,12 @@ public class ClaimServiceImpl implements ClaimService {
             // conserve tel quel (sinon la garde d'idempotence findByCode ne retrouve
             // jamais l'entrée lors d'un retry) et on attribue le codeClient ici.
             claim.setCode(claimToSave.getCode());
-            String codeClient = "DEN-" + UUID.randomUUID().toString().substring(0, 4);
+            String codeClient = codeClientGenerator.nouveau("DEN");
             claim.setCodeClient(codeClient);
         } else {
             String code = generateCode(collector.getServicePoint().getUuid(), collector.getCode(), type);
             claim.setCode(code);
-            String codeClient = "DEN-" + UUID.randomUUID().toString().substring(0, 4);
+            String codeClient = codeClientGenerator.nouveau("DEN");
             claim.setCodeClient(codeClient);
         }
         CollectionChannel collectionChannel;
@@ -2284,7 +2285,7 @@ public class ClaimServiceImpl implements ClaimService {
             .orElseThrow(() -> new ClaimException("Claim with this code doesn't exist"));
 
             if (oldClaim.getCodeClient() == null || oldClaim.getCodeClient() == "") {
-                String codeClient = "REC-" + UUID.randomUUID().toString().substring(0, 4);
+                String codeClient = codeClientGenerator.nouveau("REC");
                 claim.setCodeClient(codeClient);
             } else {
                 claim.setCodeClient(oldClaim.getCodeClient());
@@ -2300,7 +2301,7 @@ public class ClaimServiceImpl implements ClaimService {
             if (claimToSave.getCode() == null || claimToSave.getCode() == "") {
                 String code = generateCode(collector.getServicePoint().getUuid(), collector.getCode(), type);
                 claim.setCode(code);
-                String codeClient = "REC-" + UUID.randomUUID().toString().substring(0, 4);
+                String codeClient = codeClientGenerator.nouveau("REC");
                 claim.setCodeClient(codeClient);
             } else {
                 claim.setCode(claimToSave.getCode());
@@ -2308,7 +2309,7 @@ public class ClaimServiceImpl implements ClaimService {
                 // hors-ligne (pour affichage immédiat) : on le conserve tel quel pour
                 // que la synchro n'en génère pas un second différent.
                 if (claimToSave.getCodeClient() == null || claimToSave.getCodeClient().isEmpty()) {
-                    String codeClient = "REC-" + UUID.randomUUID().toString().substring(0, 4);
+                    String codeClient = codeClientGenerator.nouveau("REC");
                     claim.setCodeClient(codeClient);
                 } else {
                     claim.setCodeClient(claimToSave.getCodeClient());
@@ -2580,7 +2581,7 @@ public class ClaimServiceImpl implements ClaimService {
                     .orElseThrow(() -> new ClaimException("Claim with this code doesn't exist"));
 
             if (oldClaim.getCodeClient() == null || oldClaim.getCodeClient() == "") {
-                String codeClient = "DEN-" + UUID.randomUUID().toString().substring(0, 4);
+                String codeClient = codeClientGenerator.nouveau("DEN");
                 claim.setCodeClient(codeClient);
             } else {
                 claim.setCodeClient(oldClaim.getCodeClient());
@@ -2590,12 +2591,12 @@ public class ClaimServiceImpl implements ClaimService {
             if (claimToSave.getCode() == null || claimToSave.getCode() == "") {
                 String code = generateCode(collector.getServicePoint().getUuid(), collector.getCode(), type);
                 claim.setCode(code);
-                String codeClient = "DEN-" + UUID.randomUUID().toString().substring(0, 4);
+                String codeClient = codeClientGenerator.nouveau("DEN");
                 claim.setCodeClient(codeClient);
             } else {
                 claim.setCode(claimToSave.getCode());
                 if (claimToSave.getCodeClient() == null || claimToSave.getCodeClient().isEmpty()) {
-                    String codeClient = "DEN-" + UUID.randomUUID().toString().substring(0, 4);
+                    String codeClient = codeClientGenerator.nouveau("DEN");
                     claim.setCodeClient(codeClient);
                 } else {
                     claim.setCodeClient(claimToSave.getCodeClient());

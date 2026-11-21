@@ -53,6 +53,7 @@ import com.sicmagroup.gpr.repository.PosteRepository;
 import com.sicmagroup.gpr.repository.ProductRepository;
 import com.sicmagroup.gpr.repository.ServicePointRepository;
 import com.sicmagroup.gpr.repository.SuggestionRepository;
+import com.sicmagroup.gpr.service.claim.CodeClientGenerator;
 import com.sicmagroup.gpr.service.claimAudio.ClaimAudioServiceImpl;
 import com.sicmagroup.gpr.service.faq.FaqServiceImpl;
 import com.sicmagroup.gpr.service.log.LogServiceImpl;
@@ -77,6 +78,7 @@ public class BotKeyServiceImpl implements BotKeyService {
     private final ExternalRecourseRepository externalRecourseRepository;
     private final ClaimRepository claimRepository;
     private final SuggestionRepository suggestionRepository;
+    private final CodeClientGenerator codeClientGenerator;
     private final ExistingSolutionRepository existingSolutionRepository;
     private final CategorieObjetRepository categorieObjetRepository;
     private final ClaimAudioServiceImpl claimAudioServiceImpl;
@@ -209,7 +211,7 @@ public class BotKeyServiceImpl implements BotKeyService {
             //  else {
                 String code ="bot-"+"-"+botName+"-"+UUID.randomUUID().toString().substring(0,8);
                 suggestion.setCode(code);
-                String codeClient = "SUG-" + UUID.randomUUID().toString().substring(0, 4);
+                String codeClient = codeClientGenerator.nouveau("SUG");
                 suggestion.setCodeClient(codeClient);
             // }
         }
@@ -342,7 +344,7 @@ public class BotKeyServiceImpl implements BotKeyService {
             //  else {
                 String code ="bot-"+"-"+botName+"-"+UUID.randomUUID().toString().substring(0,10);
                 claim.setCode(code);
-                String codeClient = "REC-" + UUID.randomUUID().toString().substring(0, 4);
+                String codeClient = codeClientGenerator.nouveau("REC");
                 claim.setCodeClient(codeClient);
 
             // }
@@ -545,7 +547,7 @@ public class BotKeyServiceImpl implements BotKeyService {
             // Sinon, créer une nouvelle réclamation
             String code = "bot-" + "-" + botName + "-" + UUID.randomUUID().toString().substring(0, 10);
             claim.setCode(code);
-            String codeClient = "DEN-" + UUID.randomUUID().toString().substring(0, 4);
+            String codeClient = codeClientGenerator.nouveau("DEN");
             claim.setCodeClient(codeClient);
         }
         

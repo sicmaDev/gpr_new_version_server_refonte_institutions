@@ -44,6 +44,7 @@ public interface        ClaimRepository extends JpaRepository<Claim, Long>, Clai
 
         Optional<Claim> findByCode(String code);
         Optional<Claim> findByCodeClient(String codeClient);
+        boolean existsByCodeClient(String codeClient);
 
         List<Claim> findByTypeAndCodeStartsWith(ClaimType type,String code);
 

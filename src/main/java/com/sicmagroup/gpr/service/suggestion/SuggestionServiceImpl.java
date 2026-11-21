@@ -46,6 +46,7 @@ import com.sicmagroup.gpr.repository.ExtraContentRepository;
 import com.sicmagroup.gpr.repository.SuggestionRepository;
 import com.sicmagroup.gpr.service.MailService;
 import com.sicmagroup.gpr.service.auth.AuthenticationServiceImpl;
+import com.sicmagroup.gpr.service.claim.CodeClientGenerator;
 import com.sicmagroup.gpr.service.claimAudio.ClaimAudioServiceImpl;
 import com.sicmagroup.gpr.service.collectionChannel.CollectionChannelServiceImpl;
 import com.sicmagroup.gpr.service.language.LanguageServiceImpl;
@@ -65,6 +66,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SuggestionServiceImpl implements SuggestionService {
     private final SuggestionRepository repository;
+    private final CodeClientGenerator codeClientGenerator;
     private final CollectionChannelServiceImpl collectionChannelService;
     private final ServicePointServiceImpl servicePointServiceImpl;
     private final ProductServiceImpl productServiceImpl;
@@ -137,7 +139,7 @@ public class SuggestionServiceImpl implements SuggestionService {
 
 
              if (oldSuggestion.getCodeClient() == null || oldSuggestion.getCodeClient() == "") {
-                String codeClient = "SUG-" + UUID.randomUUID().toString().substring(0, 4);
+                String codeClient = codeClientGenerator.nouveau("SUG");
                 suggestion.setCodeClient(codeClient);
             }
             else {
@@ -150,7 +152,7 @@ public class SuggestionServiceImpl implements SuggestionService {
                 // Le code a déjà été généré côté client au moment de la création
                 // hors-ligne : le codeClient, lui, doit toujours être attribué ici.
                 if (suggestionRequest.getCodeClient() == null || suggestionRequest.getCodeClient().isEmpty()) {
-                    String codeClient = "SUG-" + UUID.randomUUID().toString().substring(0, 4);
+                    String codeClient = codeClientGenerator.nouveau("SUG");
                     suggestion.setCodeClient(codeClient);
                 } else {
                     suggestion.setCodeClient(suggestionRequest.getCodeClient());
@@ -159,7 +161,7 @@ public class SuggestionServiceImpl implements SuggestionService {
             } else {
                 String code = generateCode(collector.getServicePoint().getUuid(), collector.getCode());
                 suggestion.setCode(code);
-                String codeClient = "SUG-" + UUID.randomUUID().toString().substring(0, 4);
+                String codeClient = codeClientGenerator.nouveau("SUG");
                 suggestion.setCodeClient(codeClient);
             }
         }
@@ -547,7 +549,7 @@ public class SuggestionServiceImpl implements SuggestionService {
             if (suggestionRequest.getCode() != null && !suggestionRequest.getCode().isEmpty()) {
                 suggestion.setCode(suggestionRequest.getCode());
                 if (suggestionRequest.getCodeClient() == null || suggestionRequest.getCodeClient().isEmpty()) {
-                    String codeClient = "SUG-" + UUID.randomUUID().toString().substring(0, 4);
+                    String codeClient = codeClientGenerator.nouveau("SUG");
                     suggestion.setCodeClient(codeClient);
                 } else {
                     suggestion.setCodeClient(suggestionRequest.getCodeClient());
@@ -559,7 +561,7 @@ public class SuggestionServiceImpl implements SuggestionService {
             } else {
                 String code = generateCode(collector.getServicePoint().getUuid(), collector.getCode());
                 suggestion.setCode(code);
-                String codeClient = "SUG-" + UUID.randomUUID().toString().substring(0, 4);
+                String codeClient = codeClientGenerator.nouveau("SUG");
                 suggestion.setCodeClient(codeClient);
             }
 
@@ -855,7 +857,7 @@ public class SuggestionServiceImpl implements SuggestionService {
             if (suggestionRequest.getCode() != null && !suggestionRequest.getCode().isEmpty()) {
                 suggestion.setCode(suggestionRequest.getCode());
                 if (suggestionRequest.getCodeClient() == null || suggestionRequest.getCodeClient().isEmpty()) {
-                    String codeClient = "SUG-" + UUID.randomUUID().toString().substring(0, 4);
+                    String codeClient = codeClientGenerator.nouveau("SUG");
                     suggestion.setCodeClient(codeClient);
                 } else {
                     suggestion.setCodeClient(suggestionRequest.getCodeClient());
@@ -863,7 +865,7 @@ public class SuggestionServiceImpl implements SuggestionService {
             } else {
                 String code = generateCode(collector.getServicePoint().getUuid(), collector.getCode());
                 suggestion.setCode(code);
-                String codeClient = "SUG-" + UUID.randomUUID().toString().substring(0, 4);
+                String codeClient = codeClientGenerator.nouveau("SUG");
                 suggestion.setCodeClient(codeClient);
             }
         }

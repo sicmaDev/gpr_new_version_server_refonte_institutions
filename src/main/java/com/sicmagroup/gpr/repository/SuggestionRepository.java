@@ -51,6 +51,7 @@ public interface SuggestionRepository extends JpaRepository<Suggestion, Long>, S
 
     Optional<Suggestion> findByCode(String code);
     Optional<Suggestion> findByCodeClient(String codeClient);
+    boolean existsByCodeClient(String codeClient);
 
     List<Suggestion> findByCodeStartsWith(String code);
 
