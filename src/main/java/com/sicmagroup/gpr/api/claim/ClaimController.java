@@ -1456,8 +1456,15 @@ public class ClaimController {
                 List<ExternalRecourse> listChoosed = new ArrayList<>();
                 for (int i = 0; i < request.getExternalRecourseChoosed().split(",").length; i++) {
                     try {
-                        listChoosed.add(externalRecourseServiceImpl
-                                .getById(Long.parseLong(request.getExternalRecourseChoosed().split(",")[i])));
+                        ExternalRecourse choisi = externalRecourseServiceImpl
+                                .getById(Long.parseLong(request.getExternalRecourseChoosed().split(",")[i].trim()));
+                        // Le même recours (ou un recours de même libellé) n'est retenu qu'une fois
+                        boolean dejaChoisi = listChoosed.stream()
+                                .anyMatch(r -> r.getId().equals(choisi.getId())
+                                        || com.sicmagroup.gpr.utils.Libelles.memes(r.getLibelle(), choisi.getLibelle()));
+                        if (!dejaChoisi) {
+                            listChoosed.add(choisi);
+                        }
                     } catch (Exception e) {
                         apiResponseDto = ApiResponseDto
                                 .builder()
