@@ -1881,6 +1881,17 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         }
 
 
+        // Un poste qui a l'habilitation H6 (affecter les plaintes) ne peut pas être RA (gérant).
+        if (request.isRa() && request.getPosteId() != null) {
+            posteRepository.findById(request.getPosteId()).ifPresent(poste -> {
+                String habs = poste.getHabilitations() == null ? "" : poste.getHabilitations();
+                boolean aH6 = java.util.Arrays.stream(habs.split(",")).map(String::trim).anyMatch("H6"::equals);
+                if (aH6) {
+                    throw new IllegalArgumentException("Un utilisateur dont le poste a l'habilitation H6 ne peut pas être RA (gérant).");
+                }
+            });
+        }
+
         // Vérification de l'unicité du RA pour le point de service
         if (request.isRa() && request.getServicePointId() != null) {
             ServicePoint sp = servicePointRepository.findById(request.getServicePointId())
@@ -2624,6 +2635,11 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         if (choosedIds.getPoste().equals("RA")) {
             User user = userRepository.findById(choosedIds.getIds())
                     .orElseThrow(() -> new Exception("Utilisateur sélectionné introuvable"));
+            // Même règle qu'à la création d'un compte : un poste avec l'habilitation H6 ne peut pas être RA
+            String habs = user.getPoste() != null && user.getPoste().getHabilitations() != null ? user.getPoste().getHabilitations() : "";
+            if (java.util.Arrays.stream(habs.split(",")).map(String::trim).anyMatch("H6"::equals)) {
+                throw new Exception("Un utilisateur dont le poste a l'habilitation H6 ne peut pas être RA (gérant).");
+            }
             // verification existence d'un ancien RA pour le point de service de l'user
             Optional<User> existingRa = userRepository.findByIsEmailReceiverAndIsRaAndServicePoint(true, true,
                     user.getServicePoint());

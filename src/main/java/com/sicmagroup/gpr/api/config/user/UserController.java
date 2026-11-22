@@ -178,12 +178,19 @@ public ResponseEntity<AuthenticationResponse> register(@RequestBody RegisterRequ
             request.setAdditionalRole(Role.MOLDUE.name());
         }
 
-        if (request.isRa()) {
-            authenticationServiceImpl.checkSingleRaPerServicePoint(null, request);
-        }
-
         try {
+            if (request.isRa()) {
+                authenticationServiceImpl.checkSingleRaPerServicePoint(null, request);
+            }
             return ResponseEntity.ok(authenticationServiceImpl.register(request));
+        }catch (IllegalArgumentException e) {
+            // Règles du RA (un seul par point de service, pas Pilote ni DE, pas de poste avec H6) : message affiché à l'écran
+            ApiResponseDto apiResponseDto = ApiResponseDto
+                .builder()
+                .status(false)
+                .content(ErrorResponse.builder().title("Rôle RA refusé").message(e.getMessage()).build())
+                .build();
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(AuthenticationResponse.builder().response(apiResponseDto).build());
         }catch (DataIntegrityViolationException e) {
             ApiResponseDto apiResponseDto = ApiResponseDto
                 .builder()

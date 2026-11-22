@@ -44,6 +44,7 @@ public class ChatServiceImpl implements ChatService {
     private final LogServiceImpl logServiceImpl;
     private final SettingServiceImpl settingServiceImpl;
     private final MailService mailService;
+    private final com.sicmagroup.gpr.service.claimEvent.ClaimEventServiceImpl claimEventServiceImpl;
 
     @Override
     public Chat init(ChatInitRequest request) throws Exception {
@@ -72,6 +73,10 @@ public class ChatServiceImpl implements ChatService {
                 chat = repository.save(chat);
                 claim.setSession(chat);
                 claimRepository.save(claim);
+                // Historique du dossier : ouverture de la session (avant, rien n'était inscrit)
+                claimEventServiceImpl.log(claim.getId(), claim.getCodeClient(), claim.getType(),
+                        com.sicmagroup.gpr.domain.enumeration.ClaimEventType.SESSION_STARTED,
+                        user.getFirstandlastname(), user.getEmail(), null);
 
                 for (User u : members) {
                     chat.getMembers().add(u);

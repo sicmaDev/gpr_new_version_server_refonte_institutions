@@ -104,6 +104,7 @@ public class ClaimController {
     private final com.sicmagroup.gpr.sla.service.EcheanceObjet echeanceObjet;
 
     private final ClaimServiceImpl service;
+    private final com.sicmagroup.gpr.service.claim.BrouillonSolutionService brouillonSolutionService;
     private final com.sicmagroup.gpr.service.ia.RattachementAnalyseIa rattachementIa;
     private final SuggestionServiceImpl suggestionServiceImpl;
     private final ModelMapper modelMapper;
@@ -2349,6 +2350,61 @@ public class ClaimController {
                     .content(ErrorResponse.builder().title("Erreur").message(e.getMessage()).build())
                     .build()
             );
+        }
+    }
+
+    // ── Solutions sauvegardées (plusieurs versions, réservées à leur auteur) ─────────────────────────
+    private User utilisateurConnecte() throws Exception {
+        UserDetails details = (UserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return authService.getByEmail(details.getUsername());
+    }
+
+    private java.util.Map<String, Object> versionDto(com.sicmagroup.gpr.domain.model.BrouillonSolution b) {
+        java.util.Map<String, Object> m = new java.util.HashMap<>();
+        m.put("id", b.getId());
+        m.put("contenu", b.getContenu());
+        m.put("commentaire", b.getCommentaire());
+        m.put("createdAt", b.getCreatedAt() != null ? b.getCreatedAt().toString() : null);
+        return m;
+    }
+
+    private ResponseEntity<ApiResponseDto> erreurBrouillon(Exception e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponseDto.builder().status(false)
+                .content(ErrorResponse.builder().title("Solutions sauvegardées").message(e.getMessage()).build()).build());
+    }
+
+    @GetMapping("/{id}/brouillons")
+    public ResponseEntity<ApiResponseDto> listerBrouillons(@PathVariable Long id) {
+        try {
+            User user = utilisateurConnecte();
+            List<Object> versions = brouillonSolutionService.lister(id, user.getId()).stream()
+                    .map(this::versionDto).collect(Collectors.toList());
+            return ResponseEntity.ok(ApiResponseDto.builder().status(true).content(versions).build());
+        } catch (Exception e) {
+            return erreurBrouillon(e);
+        }
+    }
+
+    @PostMapping("/{id}/brouillons")
+    public ResponseEntity<ApiResponseDto> ajouterBrouillon(@PathVariable Long id, @RequestBody ClaimDraftRequest request) {
+        try {
+            User user = utilisateurConnecte();
+            com.sicmagroup.gpr.domain.model.BrouillonSolution b = brouillonSolutionService.ajouter(id, user.getId(),
+                    request.getDraftSolution(), request.getDraftCommentaire());
+            return ResponseEntity.ok(ApiResponseDto.builder().status(true).content(versionDto(b)).build());
+        } catch (Exception e) {
+            return erreurBrouillon(e);
+        }
+    }
+
+    @DeleteMapping("/brouillons/{brouillonId}")
+    public ResponseEntity<ApiResponseDto> supprimerBrouillon(@PathVariable Long brouillonId) {
+        try {
+            User user = utilisateurConnecte();
+            brouillonSolutionService.supprimer(brouillonId, user.getId());
+            return ResponseEntity.ok(ApiResponseDto.builder().status(true).content("Solution sauvegardée supprimée").build());
+        } catch (Exception e) {
+            return erreurBrouillon(e);
         }
     }
 

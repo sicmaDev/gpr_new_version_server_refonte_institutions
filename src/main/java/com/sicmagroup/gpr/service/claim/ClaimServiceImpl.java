@@ -138,6 +138,7 @@ public class ClaimServiceImpl implements ClaimService {
     private final ExternalRecourseRepository externalRecourseRepository;
     private final HistoriqueAffectationServiceImpl historiqueAffectationServiceImpl;
     private final ClaimEventServiceImpl claimEventServiceImpl;
+    private final BrouillonSolutionService brouillonSolutionService;
     private final CurrentUserUtils userAuth;
     private final SuggestionRepository suggestionRepository;
     private final CodeClientGenerator codeClientGenerator;
@@ -1039,6 +1040,16 @@ public class ClaimServiceImpl implements ClaimService {
         // oldSolutions.add(solution2);
         claim.getSolutions().add(solution2);
 
+        // Origine de la solution, pour l'historique : solution pré-enregistrée, ou solution sauvegardée (brouillon) reprise telle quelle
+        String origineSolution = null;
+        if (solution2.getExistingSolution() != null) {
+            origineSolution = "Solution pré-enregistrée utilisée";
+        } else if ((claim.getDraftSolution() != null && !claim.getDraftSolution().isBlank() && solution2.getContent() != null
+                && claim.getDraftSolution().trim().equals(solution2.getContent().trim()))
+                || brouillonSolutionService.estUneVersionSauvegardee(claim.getId(), solution2.getContent())) {
+            origineSolution = "Solution sauvegardée utilisée";
+        }
+
         // Clear draft on treatment
         claim.setDraftSolution(null);
         claim.setDraftCommentaire(null);
@@ -1048,8 +1059,10 @@ public class ClaimServiceImpl implements ClaimService {
         claim.setUpdatedAt(LocalDateTime.now());
         System.out.println("Here 8 ");
         claim = repository.save(claim);
+        // Le dossier est traité (enregistré) : toutes ses solutions sauvegardées (versions) sont effacées
+        brouillonSolutionService.effacerPourDossier(claim.getId());
         claimEventServiceImpl.log(claim.getId(), claim.getCodeClient(), claim.getType(), ClaimEventType.SOLUTION_PROPOSED,
-                treator.getFirstandlastname(), treator.getEmail(), null);
+                treator.getFirstandlastname(), treator.getEmail(), origineSolution);
         // Mail automatique au client (la solution uniquement), seulement s'il a une adresse e-mail enregistrée.
         sendSolutionMailToClient(claim, solution2, treator);
         System.out.println("Here 9 ");
@@ -2789,6 +2802,15 @@ public class ClaimServiceImpl implements ClaimService {
         return repository.count();
     }
 
+    // Repli quand personne n'est trouvé au niveau supérieur : le pilote. S'il n'y en a aucun, message clair
+    // (avant : « Index 0 out of bounds for length 0 »).
+    private User premierPilote(List<User> pilotes) throws Exception {
+        if (pilotes == null || pilotes.isEmpty()) {
+            throw new Exception("Transmission impossible : aucun responsable n'est défini au niveau supérieur et aucun compte Pilote n'existe.");
+        }
+        return pilotes.get(0);
+    }
+
     @Override
     public Claim transmitClaim(Claim claim, String comment) throws Exception {
         if (comment == null || comment.trim().isEmpty()) {
@@ -2816,7 +2838,7 @@ public class ClaimServiceImpl implements ClaimService {
                     // Si direction_id est null, trouver le premier PILOTE dans le point de service actuel
                     
                     if (transmittedTo == null) {
-                        transmittedTo = pilote.get(0);
+                        transmittedTo = premierPilote(pilote);
                     
                         // Si aucun PILOTE n'a été trouvé, lever une exception
                         if (transmittedTo == null) {
@@ -2834,7 +2856,7 @@ public class ClaimServiceImpl implements ClaimService {
 
                     // Étape 6 : Si aucun RA n'a été trouvé, chercher le PILOTE dans ce point de service
                     if (transmittedTo == null) {
-                        transmittedTo = pilote.get(0);
+                        transmittedTo = premierPilote(pilote);
                     
                         // Si aucun PILOTE n'a été trouvé, lever une exception
                         if (transmittedTo == null) {
@@ -2851,7 +2873,7 @@ public class ClaimServiceImpl implements ClaimService {
               
                 // Étape 3 : Si aucun RA n'a été trouvé, chercher le PILOTE 
                 if (transmittedTo == null) {
-                    transmittedTo = pilote.get(0);
+                    transmittedTo = premierPilote(pilote);
                 
                     // Si aucun PILOTE n'a été trouvé, lever une exception
                     if (transmittedTo == null) {
