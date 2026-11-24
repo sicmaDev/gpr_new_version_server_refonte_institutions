@@ -202,7 +202,8 @@ public class DenunciationController {
             allClaims = allClaims.stream()
                 .filter(claim -> (claim.getServicePoint() != null
                         && scopedServicePointIds.contains(claim.getServicePoint().getId()))
-                        || (claim.getTreatmentAffectedTo() != null && claim.getTreatmentAffectedTo().getId().equals(raId)))
+                        || (claim.getTreatmentAffectedTo() != null && claim.getTreatmentAffectedTo().getId().equals(raId))
+                        || (claim.getTransmittedTo() != null && claim.getTransmittedTo().getId().equals(raId)))
                 .collect(Collectors.toList());
         }else if (!connectedUser.canAffectTreatment() && !connectedUser.getAdditionalrole().equals(Role.PILOTE)
                 && !connectedUser.getAdditionalrole().equals(Role.DE)) {

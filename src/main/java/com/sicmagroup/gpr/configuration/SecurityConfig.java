@@ -93,7 +93,7 @@ public class SecurityConfig {
                                                                 "/api/v1/claim/approuvedSolution")
                                                 .hasAnyAuthority("H6", "DE")
                                                 .requestMatchers("/api/v1/claim/affectTreatment")
-                                                .hasAnyAuthority("H6", "PILOTE")
+                                                .hasAnyAuthority("H6", "PILOTE", "RA")
                                                 .requestMatchers("/api/v1/claim/treatClaim")
                                                 .hasAnyAuthority("H2", "H3", "H4")
                                                 .requestMatchers("/api/v1/claim/measureSatisfaction",
@@ -101,6 +101,9 @@ public class SecurityConfig {
                                                                 "/api/v1/claim/listAssuranceSatisfaction")
                                                 .hasAnyAuthority("H5", "PILOTE", "DE", "RA")
                                                 .requestMatchers("/api/v1/chat/**").hasAnyAuthority("H2", "H3", "H4")
+                                                // Liste à mesurer : H1 n'est pas exigé du Pilote, du DE, de H5 ni du RA (chacun garde son périmètre)
+                                                .requestMatchers("/api/v1/claim/list/TREAT")
+                                                .hasAnyAuthority("H1", "H5", "PILOTE", "DE", "RA")
                                                 .requestMatchers("/api/v1/claim/list/**").hasAuthority("H1")
                                                 // DENUNCIATION
                                                 .requestMatchers("/api/v1/denunciation/add",
@@ -109,7 +112,7 @@ public class SecurityConfig {
                                                 .hasAnyAuthority("H1")
                                                 .requestMatchers("/api/v1/denunciation/save_temp").hasAnyAuthority("H1")
                                                 .requestMatchers("/api/v1/denunciation/affectTreatment")
-                                                .hasAnyAuthority("H6", "PILOTE")
+                                                .hasAnyAuthority("H6", "PILOTE", "RA")
                                                 .requestMatchers(
                                                                 "/api/v1/denunciation/unapprouvedSolution",
                                                                 "/api/v1/denunciation/approuvedSolution")
